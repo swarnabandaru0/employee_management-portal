@@ -1,0 +1,67 @@
+ {% extends 'base.html' %}
+
+{% block title %}Edit Employee{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <h2>Edit Employee</h2>
+
+    <form method="POST" action="/edit_employee/{{ employee.eid }}">
+
+         <!----Employee Name -->
+        <div>
+            
+            <input type="text" name="ename"
+            value="{{ employee.ename }}" 
+            placeholder="Enter Employee Name"required>
+        </div>
+
+        <br>
+
+        <!-- Department -->
+        <div>
+            
+            <input type="text" name="edept" 
+            value="{{ employee.edept }}" 
+            placeholder="Enter Department" required>
+        </div>
+
+        <br>
+
+        <!-- Salary -->
+        <div>
+            
+            <input type="number" name="esalary"
+             value="{{ employee.esalary }}" 
+             placeholder="Enter Salary" required>
+        </div>
+
+        <div>
+            
+            <input type="text" name="ephone" 
+            value="{{ employee.ephone }}" 
+            placeholder="Enter Mobile Number" required>
+        
+        </div>
+        <!-- Buttons -->
+            <div style="margin-top: 10px; text-align: center;">
+                
+                <button type="submit" class="btn btn-primary">
+                    💾 Save Changes
+                </button>
+
+     </button>
+
+                
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>    
+
+    {%endblock%} 

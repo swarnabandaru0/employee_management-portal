@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <h2>Contact Us</h2>
+
+    <!-- Contact Information -->
+    <div>
+        <h3>📍 Get in Touch</h3>
+        <p><strong>Email:</strong> admin@company.com</p>
+        <p><strong>Phone:</strong> +91 9876543210</p>
+        <p><strong>Address:</strong> Hyderabad, India</p>
+    </div>
+
+    <hr>
+
+    <!-- Contact Form -->
+    <div>
+        <h3>📩 Send a Message</h3>
+
+        <form method="POST" action="/contact">
+
+            <!-- Name -->
+            <div>
+                <label>Your Name</label><br>
+                <input type="text" name="name" placeholder="Enter your name" required>
+            </div>
+
+            <br>
+
+            <!-- Email -->
+            <div>
+                <label>Your Email</label><br>
+                <input type="email" name="email" placeholder="Enter your email" required>
+            </div>
+
+            <br>
+
+            <!-- Message -->
+            <div>
+                <label>Message</label><br>
+                <textarea name="message" rows="5" placeholder="Write your message..." required></textarea>
+            </div>
+
+            <br>
+
+            <!-- Buttons -->
+            <div>
+                <button type="submit">Send Message</button>
+                <button type="reset">Clear</button>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+
+{% endblock %}

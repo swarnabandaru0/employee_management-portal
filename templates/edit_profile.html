@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <h2>Edit Profile</h2>
+
+    <form method="POST" action="/edit_profile">
+
+        <!-- Username -->
+        <div>
+            <label>Username</label><br>
+            <input type="text" name="username" value="{{ admin.username }}" required>
+        </div>
+
+        <br>
+         <!-- email -->
+        <div>
+            <label>Email</label><br>
+            <input type="email" name="email" value="{{ admin.email }}" required>
+        </div>
+
+        <!-- Role (readonly) -->
+        <div>
+            <label>Role</label><br>
+            <input type="text" value="{{ admin.role }}" readonly>
+        </div>
+
+        <br>
+
+        <!-- Buttons -->
+        <div>
+            <button type="submit">Update Profile</button>
+            <a href="/profile">Cancel</a>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
