@@ -7,6 +7,7 @@ from werkzeug.utils import secure_filename
 from flask_mail import Mail, Message
 from itsdangerous import URLSafeTimedSerializer, SignatureExpired, BadSignature
 
+
 # ================= CONFIG =================
 app = Flask(__name__)
 app.secret_key = "super_secret_key"
@@ -22,8 +23,8 @@ app.config['MAIL_USERNAME'] = 'swarna030204@gmail.com'
 app.config['MAIL_PASSWORD'] = 'plik iibt tlhr jagw'
 
 mail = Mail(app)
-
 serializer = URLSafeTimedSerializer(app.secret_key)
+
 
 # ================= DATABASE =================
 def get_db():
@@ -31,7 +32,44 @@ def get_db():
     conn.row_factory = sqlite3.Row
     return conn
 
-# ================= LOGIN REQUIRED DECORATOR =================
+
+def init_db():
+    conn = sqlite3.connect('database.db')
+    cur = conn.cursor()
+
+    # USERS TABLE
+    cur.execute('''
+    CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT UNIQUE NOT NULL,
+        password TEXT NOT NULL,
+        role TEXT DEFAULT 'admin',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        profile_pic TEXT,
+        email TEXT
+    )
+    ''')
+
+    # EMPLOYEE TABLE
+    cur.execute('''
+    CREATE TABLE IF NOT EXISTS employee (
+        eid INTEGER PRIMARY KEY AUTOINCREMENT,
+        ename TEXT NOT NULL,
+        edept TEXT,
+        esalary INTEGER,
+        ephone TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        dept_id INTEGER
+    )
+    ''')
+
+    conn.commit()
+    conn.close()
+
+    
+
+
+# ================= LOGIN REQUIRED =================
 def login_required(f):
     @wraps(f)
     def wrapper(*args, **kwargs):
@@ -41,12 +79,14 @@ def login_required(f):
         return f(*args, **kwargs)
     return wrapper
 
+
 # ================= HOME =================
 @app.route('/')
 def home():
     return redirect(url_for('login'))
 
-#---------------register------------------
+
+# ================= REGISTER =================
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
@@ -64,42 +104,35 @@ def register():
             flash("Passwords do not match", "danger")
             return redirect(url_for('register'))
 
-        try:
-            conn = get_db()
-            cur = conn.cursor()
+        conn = get_db()
+        cur = conn.cursor()
 
-            cur.execute("SELECT id FROM users WHERE username=?", (username,))
-            if cur.fetchone():
-                flash("Username already exists", "warning")
-                return redirect(url_for('register'))
-
-            cur.execute("SELECT id FROM users WHERE email=?", (email,))
-            if cur.fetchone():
-                flash("Email already registered", "warning")
-                return redirect(url_for('register'))
-
-            hashed = generate_password_hash(password)
-
-            cur.execute(
-                "INSERT INTO users (username, email, password, role) VALUES (?, ?, ?, ?)",
-                (username, email, hashed, 'admin')
-            )
-
-            conn.commit()
-
-            flash("Registration successful! Please login.", "success")
-            return redirect(url_for('login'))
-
-        except Exception as e:
-            print(e)
-            flash("Something went wrong", "danger")
+        cur.execute("SELECT id FROM users WHERE username=?", (username,))
+        if cur.fetchone():
+            flash("Username already exists", "warning")
             return redirect(url_for('register'))
 
-        finally:
-            cur.close()
-            conn.close()
+        cur.execute("SELECT id FROM users WHERE email=?", (email,))
+        if cur.fetchone():
+            flash("Email already registered", "warning")
+            return redirect(url_for('register'))
+
+        hashed = generate_password_hash(password)
+
+        cur.execute(
+            "INSERT INTO users (username, email, password, role) VALUES (?, ?, ?, ?)",
+            (username, email, hashed, 'admin')
+        )
+
+        conn.commit()
+        cur.close()
+        conn.close()
+
+        flash("Registration successful! Please login.", "success")
+        return redirect(url_for('login'))
 
     return render_template('register.html')
+
 
 # ================= LOGIN =================
 @app.route('/login', methods=['GET', 'POST'])
@@ -128,6 +161,7 @@ def login():
 
     return render_template('login.html')
 
+
 # ================= LOGOUT =================
 @app.route('/logout')
 @login_required
@@ -135,6 +169,7 @@ def logout():
     session.clear()
     flash("Logged out successfully", "info")
     return redirect(url_for('login'))
+
 
 # ================= DASHBOARD =================
 @app.route('/dashboard')
@@ -150,6 +185,7 @@ def dashboard():
     conn.close()
 
     return render_template('dashboard.html', total_employees=total)
+
 
 # ================= ADD EMPLOYEE =================
 @app.route('/add_employee', methods=['GET', 'POST'])
@@ -180,7 +216,8 @@ def add_employee():
 
     return render_template('add_employee.html')
 
-# ================= VIEW EMPLOYEES =================
+
+# ================= VIEW EMPLOYEE =================
 @app.route('/view_employee')
 @login_required
 def view_employee():
@@ -194,6 +231,7 @@ def view_employee():
     conn.close()
 
     return render_template('view_employee.html', employees=employees)
+
 
 # ================= EDIT EMPLOYEE =================
 @app.route('/edit_employee/<int:eid>', methods=['GET', 'POST'])
@@ -227,6 +265,7 @@ def edit_employee(eid):
 
     return render_template('edit_employee.html', employee=employee)
 
+
 # ================= DELETE EMPLOYEE =================
 @app.route('/delete_employee/<int:eid>')
 @login_required
@@ -243,6 +282,7 @@ def delete_employee(eid):
     flash("Employee deleted", "warning")
     return redirect(url_for('view_employee'))
 
+
 # ================= PROFILE =================
 @app.route('/profile', methods=['GET', 'POST'])
 @login_required
@@ -258,7 +298,6 @@ def profile():
         email = request.form['email']
 
         file = request.files.get('profile_pic')
-
         filename = user['profile_pic']
 
         if file and file.filename != '':
@@ -280,6 +319,7 @@ def profile():
     conn.close()
 
     return render_template('profile.html', user=user)
+
 
 # ================= EDIT PROFILE =================
 @app.route('/edit_profile', methods=['GET', 'POST'])
@@ -324,6 +364,7 @@ def edit_profile():
 
     return render_template('edit_profile.html', admin=admin)
 
+
 # ================= CHANGE PASSWORD =================
 @app.route('/change_password', methods=['POST'])
 @login_required
@@ -343,6 +384,7 @@ def change_password():
 
     flash("Password updated successfully", "success")
     return redirect(url_for('profile'))
+
 
 # ================= FORGOT PASSWORD =================
 @app.route('/forgot_password', methods=['GET', 'POST'])
@@ -378,28 +420,24 @@ def forgot_password():
 
     return render_template('forgot_password.html')
 
+
 # ================= RESET PASSWORD =================
 @app.route('/reset_password/<token>', methods=['GET', 'POST'])
 def reset_password(token):
-
     try:
         email = serializer.loads(token, salt='reset-password', max_age=600)
 
     except SignatureExpired:
-        flash("Link expired. Try again.", "danger")
+        flash("Link expired", "danger")
         return redirect(url_for('forgot_password'))
 
     except BadSignature:
-        flash("Invalid link.", "danger")
+        flash("Invalid link", "danger")
         return redirect(url_for('forgot_password'))
 
     if request.method == 'POST':
         password = request.form.get('password')
         confirm = request.form.get('confirm_password')
-
-        if not password or not confirm:
-            flash("All fields required", "danger")
-            return redirect(request.url)
 
         if password != confirm:
             flash("Passwords do not match", "danger")
@@ -410,30 +448,31 @@ def reset_password(token):
         conn = get_db()
         cur = conn.cursor()
 
-        cur.execute(
-            "UPDATE users SET password=? WHERE email=?",
-            (hashed, email)
-        )
-
+        cur.execute("UPDATE users SET password=? WHERE email=?",
+                    (hashed, email))
         conn.commit()
 
         cur.close()
         conn.close()
 
-        flash("Password updated successfully!", "success")
+        flash("Password updated successfully", "success")
         return redirect(url_for('login'))
 
     return render_template('reset_password.html')
+
 
 # ================= STATIC =================
 @app.route('/about')
 def about():
     return render_template('about.html')
 
+
 @app.route('/contact')
 def contact():
     return render_template('contact.html')
 
+
 # ================= RUN =================
 if __name__ == '__main__':
+    init_db()
     app.run(debug=True)
