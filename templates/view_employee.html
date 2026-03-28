@@ -23,25 +23,31 @@
         </thead>
 
         <tbody>
-            {% for emp in employees %}
-            <tr>
-                <td>{{ emp.eid }}</td>
-                <td>{{ emp.ename }}</td>
-                <td>{{ emp.edept }}</td>
-                <td>{{ emp.esalary }}</td>
-                <td>{{ emp.ephone }}</td>
 
-                <td>
-                    <a href="{{ url_for('edit_employee', eid=emp.eid) }}" 
-                       class="action-btn btn-edit">Edit</a>
+    {% for emp in employees %}
+    
+    <tr>
+        <!-- Serial Number (Fix for ID gap) -->
+        <td>{{ loop.index }}</td>
 
-                    <a href="{{ url_for('delete_employee', eid=emp.eid) }}" 
-                       class="action-btn btn-delete"
-                       onclick="return confirm('Are you sure?')">Delete</a>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
+        <td>{{ emp.ename }}</td>
+        <td>{{ emp.edept }}</td>
+        <td>{{ emp.esalary }}</td>
+        <td>{{ emp.ephone }}</td>
+
+        <td>
+            <a href="{{ url_for('edit_employee', eid=emp.eid) }}" 
+               class="action-btn btn-edit">Edit</a>
+
+            <a href="{{ url_for('delete_employee', eid=emp.eid) }}" 
+               class="action-btn btn-delete"
+               onclick="return confirm('Are you sure?')">Delete</a>
+        </td>
+    </tr>
+
+    {% endfor %}
+
+</tbody>
 
     </table>
 

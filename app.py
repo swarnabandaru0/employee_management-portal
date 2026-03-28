@@ -51,7 +51,8 @@ def init_db():
     )
     ''')
 
-    # EMPLOYEE TABLE
+    
+      #EMPLOYEE TABLE
     cur.execute('''
     CREATE TABLE IF NOT EXISTS employee (
         eid INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -63,8 +64,6 @@ def init_db():
         dept_id INTEGER
     )
      ''')
-    
-
 def init_db():
     conn = sqlite3.connect('database.db')
     cursor = conn.cursor()
