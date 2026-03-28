@@ -3,6 +3,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
 import sqlite3
 import os
+import sys
 from werkzeug.utils import secure_filename
 from flask_mail import Mail, Message
 from itsdangerous import URLSafeTimedSerializer, SignatureExpired, BadSignature
@@ -61,7 +62,21 @@ def init_db():
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         dept_id INTEGER
     )
-    ''')
+     ''')
+    
+
+def init_db():
+    conn = sqlite3.connect('database.db')
+    cursor = conn.cursor()
+
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS contact (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT,
+        email TEXT,
+        message TEXT
+    )
+    """)
 
     conn.commit()
     conn.close()
@@ -459,16 +474,41 @@ def reset_password(token):
         return redirect(url_for('login'))
 
     return render_template('reset_password.html')
-
-
 # ================= STATIC =================
 @app.route('/about')
 def about():
     return render_template('about.html')
+#================CONTACT===================
 
-
-@app.route('/contact')
+@app.route('/contact', methods=['GET', 'POST'])
 def contact():
+    if request.method == 'POST':
+        name = request.form.get('name')
+        email = request.form.get('email')
+        message = request.form.get('message')
+
+        # Validation
+        if not all([name, email, message]):
+            flash("All fields are required!", "warning")
+            return redirect(url_for('contact'))
+
+        try:
+            conn = sqlite3.connect('database.db')
+            cursor = conn.cursor()
+
+            cursor.execute(
+                "INSERT INTO contact (name, email, message) VALUES (?, ?, ?)",
+                (name, email, message)
+            )
+
+            conn.commit()
+            conn.close()
+
+            flash("Message sent successfully!", "success")
+
+        except Exception as e:
+            flash(f"Error: {e}", "danger")
+
     return render_template('contact.html')
 
 
